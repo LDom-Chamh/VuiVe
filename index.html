@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyAce MiniGame — Sảnh Chính &amp; Phi Cơ Crash</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== SẢNH CHÍNH (MAIN LOBBY) ==================== -->
+  <div id="lobby-screen" class="screen active">
+    <header class="lobby-header">
+      <div class="lobby-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Custom drawn jet SVG -->
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M31 7L17 16L7 13L4 16L13 21L10 29L13 31L18 23L26 27L28 24L22 18L31 7Z" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SKYACE ARCADE</div>
+          <div class="brand-sub">Sảnh MiniGame Giải Trí</div>
+        </div>
+      </div>
+
+      <div class="lobby-user-bar">
+        <div class="balance-pill">
+          <span class="svg-coin" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fef3c7" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+              <text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="900" fill="#78350f">$</text>
+            </svg>
+          </span>
+          <span id="lobby-balance">10,000,000</span>
+          <button id="btn-edit-balance" class="btn-refill" title="Tùy chỉnh số dư tài khoản">Chỉnh số dư</button>
+        </div>
+
+        <button id="btn-lobby-music" class="icon-btn" title="Bật/Tắt nhạc nền">
+          <svg class="svg-music-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+
+        <button id="btn-lobby-sound" class="icon-btn" title="Bật/Tắt hiệu ứng âm thanh">
+          <svg class="svg-sound-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <!-- Hero Banner -->
+      <section class="lobby-hero">
+        <div class="hero-content">
+          <span class="hero-badge">MINIGAME NỔI BẬT</span>
+          <h1>TIÊM KÍCH F-35 (CRASH)</h1>
+          <p>
+            Đặt cược trước khi tiêm kích F-35 cất cánh, né tránh đạn hù dọa từ máy bay địch phía sau
+            và bấm <strong>RÚT</strong> đúng lúc trước khi bị bắn tia laze xanh nổ tung!
+          </p>
+          <div class="hero-actions">
+            <button id="btn-enter-crash" class="btn-primary-glow">
+              <span>VÀO CHƠI NGAY</span>
+            </button>
+            <button id="btn-show-rules" class="btn-secondary">Luật chơi</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-plane-card">
+            <div class="hero-mult">10.79x</div>
+            <div class="hero-plane-art" aria-hidden="true">
+              <svg viewBox="0 0 80 48" width="76" height="46">
+                <path d="M74 16 L46 22 L20 8 L12 10 L26 24 L8 28 L4 34 L16 34 L28 31 L42 39 L48 37 L42 29 L74 16 Z" fill="#e2e8f0"/>
+                <path d="M72 16 L36 25 L20 26 L36 28 Z" fill="#ef4444"/>
+                <ellipse cx="52" cy="19" rx="7" ry="2.8" transform="rotate(-14 52 19)" fill="#38bdf8"/>
+              </svg>
+            </div>
+            <div class="hero-curve"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Strip -->
+      <section class="lobby-stats">
+        <div class="stat-card">
+          <div class="stat-label">Số dư hiện tại</div>
+          <div class="stat-value" id="stat-balance">10,000,000</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Số lượt đã cược</div>
+          <div class="stat-value" id="stat-bets">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hệ số rút cao nhất</div>
+          <div class="stat-value highlight" id="stat-best-mult">0.00x</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Phiên gần nhất</div>
+          <div class="stat-value" id="stat-last-crash">--</div>
+        </div>
+      </section>
+
+      <!-- Minigames Grid -->
+      <section class="lobby-games-section">
+        <div class="section-header">
+          <h2>Danh sách MiniGame</h2>
+          <span class="section-hint">Chọn trò chơi để bắt đầu</span>
+        </div>
+
+        <div class="games-grid">
+          <!-- Playable Crash Game -->
+          <article class="game-card playable" id="card-crash">
+            <div class="game-thumb crash-thumb">
+              <span class="game-tag live">ĐANG MỞ</span>
+              <div class="thumb-mult">x10.79</div>
+              <div class="thumb-svg">
+                <svg viewBox="0 0 80 48" width="76" height="46">
+                  <path d="M74 16 L46 22 L20 8 L12 10 L26 24 L8 28 L4 34 L16 34 L28 31 L42 39 L48 37 L42 29 L74 16 Z" fill="#f1f5f9"/>
+                  <path d="M72 16 L36 25 L20 26 L36 28 Z" fill="#ef4444"/>
+                  <ellipse cx="52" cy="19" rx="7" ry="2.8" transform="rotate(-14 52 19)" fill="#38bdf8"/>
+                </svg>
+              </div>
+            </div>
+            <div class="game-info">
+              <h3>Tiêm Kích F-35</h3>
+              <p>Đặt 2 cửa song song, né đạn địch &amp; tia laze xanh, auto rút theo hệ số.</p>
+              <button class="btn-play-card" data-game="crash">Chơi ngay</button>
+            </div>
+          </article>
+
+          <!-- Coming soon placeholders with custom SVG art -->
+          <article class="game-card coming-soon">
+            <div class="game-thumb dice-thumb">
+              <span class="game-tag soon">SẮP RA MẮT</span>
+              <div class="thumb-svg">
+                <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+                  <rect x="10" y="10" width="44" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                  <circle cx="22" cy="22" r="4" fill="#e2e8f0"/>
+                  <circle cx="42" cy="22" r="4" fill="#e2e8f0"/>
+                  <circle cx="32" cy="32" r="4" fill="#38bdf8"/>
+                  <circle cx="22" cy="42" r="4" fill="#e2e8f0"/>
+                  <circle cx="42" cy="42" r="4" fill="#e2e8f0"/>
+                </svg>
+              </div>
+            </div>
+            <div class="game-info">
+              <h3>Tài Xỉu Mini</h3>
+              <p>Dự đoán tổng điểm 3 viên xúc xắc nhanh trong 30 giây.</p>
+              <button class="btn-play-card disabled" disabled>Đang phát triển</button>
+            </div>
+          </article>
+
+          <article class="game-card coming-soon">
+            <div class="game-thumb wheel-thumb">
+              <span class="game-tag soon">SẮP RA MẮT</span>
+              <div class="thumb-svg">
+                <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+                  <circle cx="32" cy="32" r="22" fill="#1e293b" stroke="#d946ef" stroke-width="2.5"/>
+                  <path d="M32 10V54M10 32H54M16.5 16.5L47.5 47.5M47.5 16.5L16.5 47.5" stroke="#d946ef" stroke-width="1.8" opacity="0.6"/>
+                  <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
+                </svg>
+              </div>
+            </div>
+            <div class="game-info">
+              <h3>Vòng Quay May Mắn</h3>
+              <p>Quay thưởng hệ số nhân ngẫu nhiên mỗi ngày.</p>
+              <button class="btn-play-card disabled" disabled>Đang phát triển</button>
+            </div>
+          </article>
+
+          <article class="game-card coming-soon">
+            <div class="game-thumb mines-thumb">
+              <span class="game-tag soon">SẮP RA MẮT</span>
+              <div class="thumb-svg">
+                <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+                  <circle cx="32" cy="36" r="16" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+                  <path d="M32 20V12L38 8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="40" cy="8" r="2.5" fill="#ef4444"/>
+                </svg>
+              </div>
+            </div>
+            <div class="game-info">
+              <h3>Dò Mìn (Mines)</h3>
+              <p>Mở ô kim cương tăng hệ số, tránh ô bom ẩn.</p>
+              <button class="btn-play-card disabled" disabled>Đang phát triển</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== GAME SCREEN: PHI CƠ CRASH ==================== -->
+  <div id="game-screen" class="screen">
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-lobby" class="btn-back-lobby" title="Quay lại Sảnh chính">← Sảnh</button>
+      </div>
+
+      <div class="history-bar-wrapper">
+        <div id="history-strip" class="history-strip"></div>
+        <button id="btn-toggle-history" class="btn-history-expand" title="Xem lịch sử chi tiết">▼</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-game-music" class="circle-icon-btn" title="Nhạc nền">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+        <button id="btn-game-sound" class="circle-icon-btn" title="Âm thanh hiệu ứng">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+        <button id="btn-game-help" class="circle-icon-btn" title="Hướng dẫn">?</button>
+        <button id="btn-game-close" class="circle-icon-btn close" title="Đóng về sảnh">✕</button>
+      </div>
+
+      <div id="history-dropdown" class="history-dropdown hidden">
+        <div class="history-dropdown-header">
+          <span>Lịch sử 60 phiên gần nhất</span>
+          <button id="btn-close-history" class="small-close">✕</button>
+        </div>
+        <div id="history-grid" class="history-grid"></div>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <!-- LEFT PANEL -->
+      <aside class="left-panel">
+        <div class="player-summary-box">
+          <div class="summary-row balance-row">
+            <span class="svg-coin" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+                <text x="12" y="15.5" text-anchor="middle" font-size="9" font-weight="900" fill="#78350f">$</text>
+              </svg>
+            </span>
+            <div class="summary-text">
+              <span class="label">Số dư:</span>
+              <strong id="game-balance">10,000,000</strong>
+            </div>
+          </div>
+          <div class="summary-row">
+            <span class="label">Phiên:</span>
+            <strong id="round-id">#6653635</strong>
+          </div>
+          <div class="summary-row">
+            <span class="label">Tổng cược:</span>
+            <strong id="round-total-bet">0</strong>
+          </div>
+        </div>
+
+        <div class="players-list-header">
+          <span>Người chơi</span>
+          <span>Cược / Rút</span>
+        </div>
+        <div id="players-list" class="players-list"></div>
+      </aside>
+
+      <!-- CENTER PANEL -->
+      <section class="center-panel">
+        <div class="flight-stage">
+          <canvas id="flight-canvas"></canvas>
+
+          <div id="stage-toast" class="stage-toast hidden"></div>
+
+          <div class="stage-overlay">
+            <div id="multiplier-display" class="multiplier-display">1.00x</div>
+            <div id="phase-status-text" class="phase-status-text hidden">MÁY BAY ĐÃ NỔ</div>
+
+            <div id="waiting-box" class="waiting-box hidden">
+              <div class="waiting-bar-track">
+                <div id="waiting-bar-fill" class="waiting-bar-fill"></div>
+              </div>
+              <div class="waiting-label">ĐANG CHỜ CƯỢC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Betting Panels -->
+        <div class="bet-panels-grid">
+          <!-- Panel 1 -->
+          <div class="bet-panel" data-panel="0">
+            <div class="bet-panel-top">
+              <div class="bet-controls-col">
+                <div class="bet-input-wrap">
+                  <button class="step-btn" data-action="minus" data-panel="0" title="Giảm 10,000">−</button>
+                  <input type="text" id="bet-input-0" class="bet-input" value="10,000" />
+                  <button class="step-btn reset-btn" data-action="reset" data-panel="0" title="Reset về 10,000">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="quick-chips">
+                  <button class="chip-btn" data-panel="0" data-amount="10000">+10K</button>
+                  <button class="chip-btn" data-panel="0" data-amount="50000">+50K</button>
+                  <button class="chip-btn" data-panel="0" data-amount="500000">+500K</button>
+                  <button class="chip-btn" data-panel="0" data-amount="2000000">+2M</button>
+                  <button class="chip-btn chip-allin" data-panel="0" data-action="allin">ALL</button>
+                </div>
+              </div>
+              <button id="bet-btn-0" class="main-bet-btn state-bet">
+                <span class="btn-title">CƯỢC</span>
+                <span class="btn-sub"></span>
+              </button>
+            </div>
+
+            <div class="bet-panel-bottom">
+              <div class="auto-group">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="auto-bet-0" />
+                  <span class="slider">
+                    <span class="slider-text on">ON</span>
+                    <span class="slider-text off">Off</span>
+                  </span>
+                </label>
+                <span class="auto-label">Auto cược</span>
+              </div>
+
+              <div class="auto-group">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="auto-cash-0" />
+                  <span class="slider">
+                    <span class="slider-text on">ON</span>
+                    <span class="slider-text off">Off</span>
+                  </span>
+                </label>
+                <span class="auto-label">Auto rút</span>
+                <button class="auto-mult-btn" id="auto-mult-btn-0" data-panel="0">
+                  <span id="auto-mult-val-0">2.00</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2 -->
+          <div class="bet-panel" data-panel="1">
+            <div class="bet-panel-top">
+              <div class="bet-controls-col">
+                <div class="bet-input-wrap">
+                  <button class="step-btn" data-action="minus" data-panel="1" title="Giảm 10,000">−</button>
+                  <input type="text" id="bet-input-1" class="bet-input" value="10,000" />
+                  <button class="step-btn reset-btn" data-action="reset" data-panel="1" title="Reset về 10,000">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="quick-chips">
+                  <button class="chip-btn" data-panel="1" data-amount="10000">+10K</button>
+                  <button class="chip-btn" data-panel="1" data-amount="50000">+50K</button>
+                  <button class="chip-btn" data-panel="1" data-amount="500000">+500K</button>
+                  <button class="chip-btn" data-panel="1" data-amount="2000000">+2M</button>
+                  <button class="chip-btn chip-allin" data-panel="1" data-action="allin">ALL</button>
+                </div>
+              </div>
+              <button id="bet-btn-1" class="main-bet-btn state-bet">
+                <span class="btn-title">CƯỢC</span>
+                <span class="btn-sub"></span>
+              </button>
+            </div>
+
+            <div class="bet-panel-bottom">
+              <div class="auto-group">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="auto-bet-1" />
+                  <span class="slider">
+                    <span class="slider-text on">ON</span>
+                    <span class="slider-text off">Off</span>
+                  </span>
+                </label>
+                <span class="auto-label">Auto cược</span>
+              </div>
+
+              <div class="auto-group">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="auto-cash-1" />
+                  <span class="slider">
+                    <span class="slider-text on">ON</span>
+                    <span class="slider-text off">Off</span>
+                  </span>
+                </label>
+                <span class="auto-label">Auto rút</span>
+                <button class="auto-mult-btn" id="auto-mult-btn-1" data-panel="1">
+                  <span id="auto-mult-val-1">2.00</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Live Chat -->
+      <aside class="right-panel">
+        <div class="chat-header">
+          <span class="online-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:3px;">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <strong id="online-count">120</strong>
+          </span>
+          <span class="chat-title">Trò chuyện</span>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." maxlength="100" autocomplete="off" />
+          <button type="submit" class="chat-send-btn">Gửi</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOMIZE BALANCE (OUTSIDE IN LOBBY) ==================== -->
+  <div id="balance-modal" class="modal-backdrop hidden">
+    <div class="modal-card balance-modal-card">
+      <button id="btn-close-balance-modal" class="modal-close-x">✕</button>
+      <h3>Tùy chỉnh số dư tài khoản</h3>
+      <p class="modal-sub">Nhập số tiền bạn muốn đặt cho tài khoản chơi thử:</p>
+      <input type="text" id="custom-balance-input" class="custom-balance-input" value="10,000,000" />
+      <div class="balance-presets">
+        <button class="preset-bal-btn" data-val="500000">500K</button>
+        <button class="preset-bal-btn" data-val="5000000">5M</button>
+        <button class="preset-bal-btn" data-val="20000000">20M</button>
+        <button class="preset-bal-btn" data-val="100000000">100M</button>
+      </div>
+      <button id="btn-save-balance" class="btn-picker-save" style="width:100%;margin-top:14px;">LƯU SỐ DƯ</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AUTO CASHOUT PICKER ==================== -->
+  <div id="auto-modal" class="modal-backdrop hidden">
+    <div class="modal-card auto-picker-card">
+      <button id="btn-close-auto-modal" class="modal-close-x">✕</button>
+      <h3>Thiết lập hệ số AUTO RÚT</h3>
+      <div id="picker-preview" class="picker-preview">2.00X</div>
+
+      <div class="picker-wheels">
+        <div class="wheel-group">
+          <button class="wheel-arrow" id="int-prev">◀</button>
+          <div class="wheel-strip" id="int-wheel"></div>
+          <button class="wheel-arrow" id="int-next">▶</button>
+        </div>
+        <div class="wheel-group">
+          <button class="wheel-arrow" id="dec-prev">◀</button>
+          <div class="wheel-strip" id="dec-wheel"></div>
+          <button class="wheel-arrow" id="dec-next">▶</button>
+        </div>
+      </div>
+
+      <div class="picker-actions">
+        <button id="btn-picker-reset" class="btn-picker-reset">RESET</button>
+        <button id="btn-picker-save" class="btn-picker-save">LƯU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RULES / HELP ==================== -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-card rules-card">
+      <button id="btn-close-rules" class="modal-close-x">✕</button>
+      <h3>Hướng dẫn chơi Tiêm Kích F-35</h3>
+      <ul class="rules-list">
+        <li><strong>1. Đặt cược:</strong> Trong thời gian <em>ĐANG CHỜ CƯỢC</em>, bấm các nút <code>+10K</code>, <code>+50K</code>... để cộng thêm tiền cược (hoặc bấm nút reset để đưa về 10,000), rồi bấm <strong>CƯỢC</strong>.</li>
+        <li><strong>2. Máy bay cất cánh:</strong> Hệ số nhân bắt đầu từ <code>1.00x</code> và tăng liên tục.</li>
+        <li><strong>3. Rút tiền:</strong> Bấm <strong>RÚT</strong> trước khi máy bay phát nổ để nhận <code>Tiền cược × Hệ số hiện tại</code>.</li>
+        <li><strong>4. Auto cược &amp; Auto rút:</strong> Bật công tắc để tự động đặt cược mỗi phiên hoặc tự động rút khi đạt hệ số bạn thiết lập.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING DRAGGABLE MINI GAME ICON (TÀI XỈU) ==================== -->
+  <div id="floating-minigame-btn" class="floating-minigame" title="Kéo để di chuyển • Bấm để mở Tài Xỉu">
+    <div class="fm-badge-svg" aria-hidden="true">
+      <svg viewBox="0 0 84 68" width="76" height="62">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+        <!-- Wing accents -->
+        <path d="M4 26 L18 22 L18 38 L8 34 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.5"/>
+        <path d="M80 26 L66 22 L66 38 L76 34 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.5"/>
+        <!-- Main shield circle -->
+        <circle cx="42" cy="31" r="24" fill="#450a0a" stroke="url(#goldGrad)" stroke-width="3.5"/>
+        <text x="42" y="27" text-anchor="middle" font-size="14" font-weight="900" fill="url(#goldGrad)" stroke="#451a03" stroke-width="0.8">MINI</text>
+        <text x="42" y="43" text-anchor="middle" font-size="14" font-weight="900" fill="url(#goldGrad)" stroke="#451a03" stroke-width="0.8">GAME</text>
+      </svg>
+    </div>
+    <div id="fm-status-pill" class="fm-status-pill">30</div>
+  </div>
+
+  <!-- ==================== FLOATING POPUP: TÀI XỈU MINI GAME ==================== -->
+  <div id="taixiu-popup" class="taixiu-popup hidden">
+    <div id="tx-drag-handle" class="tx-header">
+      <div class="tx-title-group">
+        <span class="tx-title">TÀI XỈU</span>
+        <span id="tx-round-id" class="tx-round">#4239434</span>
+      </div>
+      <div class="tx-header-btns">
+        <button id="tx-btn-history" class="tx-icon-btn" title="Soi cầu / Lịch sử">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/>
+          </svg>
+        </button>
+        <button id="tx-btn-close" class="tx-icon-btn close" title="Thu gọn">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Board -->
+    <div class="tx-board">
+      <!-- TÀI Side -->
+      <div id="tx-side-tai" class="tx-side">
+        <div class="tx-side-label tai-label">TÀI</div>
+        <div class="tx-players-count" id="tx-tai-players">2046</div>
+        <div class="tx-pool-amount" id="tx-tai-pool">978,511,914</div>
+        <div class="tx-my-bet" id="tx-tai-mybet">0</div>
+        <button id="tx-pick-tai" class="tx-bet-side-btn">ĐẶT CƯỢC</button>
+      </div>
+
+      <!-- Center Bowl / Timer / Dice -->
+      <div class="tx-center">
+        <div id="tx-bowl" class="tx-bowl">
+          <div id="tx-timer" class="tx-timer">30</div>
+          <div id="tx-dice-group" class="tx-dice-group hidden"></div>
+          <!-- Draggable Golden Lid (Bát) for Mở Bát mode -->
+          <div id="tx-lid" class="tx-lid hidden" title="Kéo bát để soi kết quả">
+            <div class="tx-lid-inner"></div>
+          </div>
+        </div>
+        <div id="tx-result-text" class="tx-result-text"></div>
+      </div>
+
+      <!-- XỈU Side -->
+      <div id="tx-side-xiu" class="tx-side">
+        <div class="tx-side-label xiu-label">XỈU</div>
+        <div class="tx-players-count" id="tx-xiu-players">2562</div>
+        <div class="tx-pool-amount" id="tx-xiu-pool">978,511,914</div>
+        <div class="tx-my-bet" id="tx-xiu-mybet">0</div>
+        <button id="tx-pick-xiu" class="tx-bet-side-btn">ĐẶT CƯỢC</button>
+      </div>
+    </div>
+
+    <!-- Bottom bar: Soi cầu dots + Hand (Mở bát) toggle -->
+    <div class="tx-dots-bar">
+      <div id="tx-history-dots" class="tx-history-dots"></div>
+      <button id="tx-btn-hand" class="tx-hand-btn" title="Bật/Tắt chế độ Tự Mở Bát (Nặn bát)">
+        <!-- Normal Hand SVG (Mở bát ON) -->
+        <svg id="svg-hand-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/>
+          <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/>
+          <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/>
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+        </svg>
+        <!-- Slashed Hand SVG (Mở bát OFF) -->
+        <svg id="svg-hand-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/>
+          <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/>
+          <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/>
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          <line x1="3" y1="3" x2="21" y2="21" stroke="#ef4444" stroke-width="2.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chip Bar (visible when a side is selected or always for quick prep) -->
+    <div class="tx-chips-row">
+      <button class="tx-chip" data-val="1000">1K</button>
+      <button class="tx-chip" data-val="10000">10K</button>
+      <button class="tx-chip" data-val="50000">50K</button>
+      <button class="tx-chip" data-val="100000">100K</button>
+      <button class="tx-chip" data-val="500000">500K</button>
+      <button class="tx-chip" data-val="1000000">1M</button>
+      <button class="tx-chip" data-val="5000000">5M</button>
+      <button class="tx-chip" data-val="10000000">10M</button>
+    </div>
+
+    <div class="tx-pending-bar">
+      <span>Đang chọn: <strong id="tx-selected-side-label">Chưa chọn cửa</strong></span>
+      <span>Tiền đặt: <strong id="tx-pending-amount">0</strong></span>
+    </div>
+
+    <div class="tx-actions-row">
+      <button id="tx-btn-allin" class="tx-act-btn allin">ALL-IN</button>
+      <button id="tx-btn-confirm" class="tx-act-btn confirm">ĐẶT CƯỢC</button>
+      <button id="tx-btn-cancel" class="tx-act-btn cancel">HỦY</button>
+    </div>
+
+    <!-- Soi Cầu Line Chart Drawer (like Image 2) -->
+    <div id="tx-history-modal" class="tx-history-overlay hidden">
+      <div class="tx-history-head">
+        <span>Lịch Sử Phiên • Biểu Đồ Cầu</span>
+        <button id="tx-close-history" class="small-close">✕</button>
+      </div>
+      <div id="tx-chart-summary" class="tx-chart-summary">Phiên gần nhất: --</div>
+      <canvas id="tx-sum-chart" class="tx-chart-canvas" width="500" height="120"></canvas>
+      <canvas id="tx-dice-chart" class="tx-chart-canvas" width="500" height="115"></canvas>
+      <div class="tx-dice-toggles">
+        <button class="tx-die-toggle active" data-die="0" style="--die-clr:#c026d3">XÍ NGẦU 1</button>
+        <button class="tx-die-toggle active" data-die="1" style="--die-clr:#eab308">XÍ NGẦU 2</button>
+        <button class="tx-die-toggle active" data-die="2" style="--die-clr:#ef4444">XÍ NGẦU 3</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
