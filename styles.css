@@ -1942,296 +1942,407 @@ button:active {
   color: #38bdf8;
 }
 
-/* ==================== RESPONSIVE (ĐỒNG BỘ PC & MOBILE) ==================== */
+/* ==================== RESPONSIVE ==================== */
 @media (max-width: 1060px) {
   #game-screen {
     height: auto;
-    min-height: 100vh;
-    overflow-y: auto;
+    overflow: auto;
   }
-
-  /* Giữ sân bay + cược ở trên cùng, 2 box người chơi & chat chia 2 cột bên dưới */
   .game-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "center center"
-      "left right";
-    gap: 10px;
-    padding: 10px;
+    grid-template-columns: 1fr;
     overflow: visible;
   }
-
-  .center-panel {
-    grid-area: center;
-    overflow: visible;
-  }
-
-  .left-panel {
-    grid-area: left;
-    max-height: 300px;
-  }
-
+  .left-panel,
   .right-panel {
-    grid-area: right;
-    max-height: 300px;
+    max-height: 280px;
   }
-
-  .flight-stage {
-    min-height: 280px;
-    height: 38vh;
-  }
-
   .lobby-hero {
     grid-template-columns: 1fr;
-    text-align: center;
-    padding: 24px 20px;
   }
-
-  .hero-content p {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .hero-actions {
-    justify-content: center;
-  }
-
   .lobby-stats {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 680px) {
-  /* ---- SẢNH CHÍNH ---- */
-  .lobby-header {
-    padding: 10px 12px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .brand-logo {
-    width: 36px;
-    height: 36px;
-  }
-
-  .brand-title {
-    font-size: 15px;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-  }
-
-  .lobby-user-bar {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .balance-pill {
-    flex: 1;
-    justify-content: space-between;
-    font-size: 13px;
-    padding: 4px 6px 4px 10px;
-  }
-
-  .btn-refill {
-    padding: 4px 9px;
-    font-size: 11px;
-  }
-
-  .icon-btn {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-  }
-
-  .lobby-main {
-    padding: 16px 12px 32px;
-    gap: 18px;
-  }
-
-  .hero-content h1 {
-    font-size: 24px;
-  }
-
-  .hero-plane-card {
-    width: 100%;
-    max-width: 280px;
-    height: 150px;
-  }
-
-  .stat-card {
-    padding: 12px;
-  }
-
-  .stat-value {
-    font-size: 16px;
-  }
-
-  /* ---- MÀN HÌNH GAME ---- */
-  .game-topbar {
-    height: auto;
-    min-height: 48px;
-    padding: 6px 8px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .btn-back-lobby {
-    padding: 5px 9px;
-    font-size: 12px;
-  }
-
-  .circle-icon-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 13px;
-  }
-
-  .history-bar-wrapper {
-    order: 3;
-    width: 100%;
-    flex: 1 0 100%;
-    padding: 4px 8px;
-  }
-
-  .game-layout {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "center"
-      "left"
-      "right";
-    gap: 8px;
-    padding: 8px;
-  }
-
-  .flight-stage {
-    min-height: 220px;
-    height: 32vh;
-  }
-
-  .waiting-bar-track {
-    width: 180px;
-  }
-
-  .left-panel,
-  .right-panel {
-    max-height: 240px;
-  }
-
-  /* ---- 2 Ô ĐẶT CƯỢC ---- */
   .bet-panels-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
-
-  .bet-panel {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .bet-panel-top {
-    grid-template-columns: 1fr 102px;
-    gap: 8px;
-  }
-
-  .chip-btn {
-    padding: 5px 2px;
-    font-size: 11px;
-  }
-
-  .main-bet-btn .btn-title {
-    font-size: 15px;
-  }
-
-  .main-bet-btn .btn-sub {
-    font-size: 11px;
-  }
-
-  .bet-panel-bottom {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .auto-label {
-    font-size: 11px;
-  }
-
-  /* ---- POPUP TÀI XỈU (GIỮ 3 CỘT GIỐNG PC) ---- */
-  .taixiu-popup {
-    width: 96vw;
-    padding: 10px 10px 12px;
-    gap: 8px;
-  }
-
-  .tx-board {
-    grid-template-columns: 1fr 102px 1fr;
-    gap: 6px;
-  }
-
-  .tx-side {
-    padding: 8px 4px;
-  }
-
-  .tx-side-label {
-    font-size: 19px;
-  }
-
-  .tx-pool-amount {
-    font-size: 10.5px;
-    padding: 2px 5px;
-  }
-
-  .tx-bet-side-btn {
-    width: 95%;
-    font-size: 10.5px;
-    padding: 5px 2px;
-  }
-
-  .tx-bowl {
-    width: 96px;
-    height: 96px;
-    border-width: 3px;
-  }
-
-  .tx-timer {
-    font-size: 32px;
-  }
-
-  .tx-dice-group {
-    padding: 4px;
-    gap: 2px;
-  }
-
-  .tx-dice-group svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .tx-chips-row {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-  }
-
-  .tx-chip {
-    padding: 6px 2px;
-    font-size: 11px;
-  }
-
-  .tx-act-btn {
-    padding: 8px 4px;
-    font-size: 12px;
-  }
-
-  /* ---- ICON MINI GAME NỔI ---- */
-  .floating-minigame {
-    right: 10px;
-    bottom: 12px;
-    transform: scale(0.86);
-    transform-origin: bottom right;
+  .lobby-header {
+    padding: 12px 16px;
   }
 }
-```[cite: 2]
 
+
+/* ==================== TÀI XỈU: NOTE + POPUP THÔNG BÁO ==================== */
+.tx-rule-note {
+  font-size: 11px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.tx-notify-stack {
+  position: fixed;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.tx-notify {
+  pointer-events: auto;
+  cursor: pointer;
+  min-width: 260px;
+  max-width: 88vw;
+  padding: 16px 26px 14px;
+  border-radius: 18px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  animation: txNotifyIn 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tx-notify.leaving {
+  animation: txNotifyOut 260ms ease forwards;
+}
+
+.tx-notify.win {
+  background: linear-gradient(160deg, #78350f 0%, #b45309 45%, #f59e0b 100%);
+  border: 2px solid #fde68a;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.25), 0 0 42px rgba(251, 191, 36, 0.55), 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+
+.tx-notify-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  opacity: 0.95;
+}
+
+.tx-notify-amount {
+  font-size: 36px;
+  font-weight: 900;
+  margin: 4px 0 6px;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 255, 255, 0.45);
+}
+
+.tx-notify.win .tx-notify-amount {
+  animation: txAmountPulse 700ms ease-in-out 3;
+}
+
+.tx-notify-line {
+  font-size: 12px;
+  opacity: 0.9;
+  line-height: 1.5;
+}
+
+@keyframes txNotifyIn {
+  from { opacity: 0; transform: translateY(-30px) scale(0.6); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes txNotifyOut {
+  to { opacity: 0; transform: translateY(-16px) scale(0.92); }
+}
+
+@keyframes txAmountPulse {
+  50% { transform: scale(1.12); }
+}
+
+
+
+/* ==================== LIQUID GLASS: THÔNG BÁO HOÀN TIỀN CÂN CỬA ==================== */
+.tx-notify.refund,
+.tx-notify.notice {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(28px) saturate(185%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 26px rgba(255, 255, 255, 0.07),
+    0 22px 52px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+  animation: txGlassIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* vệt sáng lướt qua mặt kính, như ánh sáng bắt vào vật liệu */
+.tx-notify.refund::after,
+.tx-notify.notice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: txGlassSheen 1100ms 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.tx-notify.refund { padding: 18px 34px 16px; min-width: 250px; }
+.tx-notify.notice { padding: 11px 22px; min-width: 0; }
+
+.tx-notify.refund .tx-notify-title,
+.tx-notify.notice .tx-notify-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  opacity: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.tx-notify.refund .tx-notify-title::before,
+.tx-notify.notice .tx-notify-title::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  flex: none;
+  background: center / contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/></svg>");
+}
+
+.tx-notify.refund .tx-notify-amount {
+  font-size: 40px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 6px 0 2px;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+  animation: none;
+}
+
+/* thoát theo đúng đường đã vào, mờ dần như vật liệu tan đi */
+.tx-notify.refund.leaving,
+.tx-notify.notice.leaving {
+  animation: txGlassOut 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes txGlassIn {
+  from { opacity: 0; transform: translateY(-22px) scale(0.92); -webkit-backdrop-filter: blur(0) saturate(100%); backdrop-filter: blur(0) saturate(100%); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes txGlassOut {
+  to { opacity: 0; transform: translateY(-14px) scale(0.95); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+
+@keyframes txGlassSheen {
+  to { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tx-notify.refund,
+  .tx-notify.notice {
+    background: #3b4a63;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-notify.refund,
+  .tx-notify.notice { animation: txFadeOnly 200ms ease both; }
+  .tx-notify.refund::after,
+  .tx-notify.notice::after { display: none; }
+}
+
+@keyframes txFadeOnly { from { opacity: 0; } to { opacity: 1; } }
+
+/* ==================== TÀI XỈU: NỀN MỜ TỐI KHI MỞ ==================== */
+.tx-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 4, 10, 0.62);
+  -webkit-backdrop-filter: blur(5px) brightness(0.7);
+  backdrop-filter: blur(5px) brightness(0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tx-scrim.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tx-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, 0.8); }
+}
+
+/* ==================== TÀI XỈU: TIỀN ĐẶT CỦA MÌNH ==================== */
+.tx-my-bet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 46px;
+}
+
+.tx-mybet-confirmed {
+  font-size: 15px;
+  font-weight: 800;
+  color: #4ade80;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
+}
+
+/* chưa đặt hẳn: xám nhạt, có box nền */
+.tx-mybet-pending {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(203, 213, 225, 0.22);
+}
+
+/* ==================== TÀI XỈU: CHAT ==================== */
+.taixiu-popup { max-height: calc(100vh - 12px); }
+
+.tx-chat {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  overflow: hidden;
+}
+
+.tx-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.tx-chat-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #e2e8f0;
+}
+
+.tx-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.tx-chat-messages {
+  height: clamp(84px, 15vh, 128px);
+  overflow-y: auto;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #f1f5f9;
+  scrollbar-width: thin;
+}
+
+.tx-chat-msg {
+  line-height: 1.4;
+  word-break: break-word;
+  animation: txChatIn 220ms ease-out both;
+}
+
+.tx-chat-user {
+  font-weight: 700;
+  color: #4ade80;
+  margin-right: 5px;
+}
+
+.tx-chat-user.me { color: #38bdf8; }
+
+.tx-chat-form {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tx-chat-form input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #fff;
+  font-size: 12.5px;
+  outline: none;
+  user-select: text;
+}
+
+.tx-chat-form input:focus { border-color: rgba(245, 158, 11, 0.6); }
+
+.tx-chat-send {
+  background: #d97706;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+
+.tx-chat-send:active { transform: scale(0.96); }
+
+@keyframes txChatIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Màn rộng: khung chat nằm bên cạnh bảng Tài Xỉu (giống khung chat của Tiêm Kích) */
+@media (min-width: 900px) {
+  .taixiu-popup { left: calc(50% - 136px); }
+
+  .taixiu-popup > .tx-chat {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 12px);
+    width: 260px;
+    height: 100%;
+    border-radius: 22px;
+    background: radial-gradient(circle at 50% 20%, rgba(46, 30, 18, 0.88) 0%, rgba(16, 10, 7, 0.92) 90%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    border: 1.5px solid rgba(245, 158, 11, 0.55);
+    border-top: 1px solid rgba(254, 240, 138, 0.5);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(245, 158, 11, 0.12);
+  }
+
+  .taixiu-popup > .tx-chat .tx-chat-head { padding: 10px 14px; font-size: 13px; }
+  .taixiu-popup > .tx-chat .tx-chat-messages { flex: 1; height: auto; min-height: 0; padding: 10px 14px; }
+  .taixiu-popup > .tx-chat .tx-chat-form { padding: 8px; }
+}
