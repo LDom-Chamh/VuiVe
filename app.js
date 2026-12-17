@@ -142,9 +142,158 @@
     noise.start(now);
   }
 
-  function playCashoutSound() {
-    playTone(587.33, 0.1, 'triangle', 0.12);
-    setTimeout(() => playTone(880, 0.18, 'triangle', 0.14), 75);
+  // --- Âm thanh ăn tiền: chuông "ting" ngân vang + tiếng xu rơi ---
+  let reverbIn = null;
+
+  function getReverb(ctx) {
+    if (reverbIn) return reverbIn;
+    const len = Math.floor(ctx.sampleRate * 1.8);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = buf;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.55;
+    conv.connect(wet);
+    wet.connect(masterComp || ctx.destination);
+    reverbIn = conv;
+    return conv;
+  }
+
+  // 1 tiếng chuông: nốt gốc + vài họa âm tắt nhanh hơn, có phần vang (reverb)
+  function playBell(ctx, freq, at, vol, ring) {
+    const dest = masterComp || ctx.destination;
+    const rev = getReverb(ctx);
+    [[1, 1, ring], [2.01, 0.38, ring * 0.6], [3.02, 0.2, ring * 0.35], [5.4, 0.08, ring * 0.18]]
+      .forEach(([mul, amp, dec]) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * mul, at);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(vol * amp, at + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dec);
+        osc.connect(g);
+        g.connect(dest);
+        g.connect(rev);
+        osc.start(at);
+        osc.stop(at + dec + 0.05);
+      });
+  }
+
+  // 1 tiếng xu chạm nhau: nhiễu ngắn lọc băng cao
+  function playCoinClink(ctx, at, vol) {
+    const dest = masterComp || ctx.destination;
+    const len = Math.floor(ctx.sampleRate * 0.06);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 6500 + Math.random() * 3000;
+    bp.Q.value = 6;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    src.start(at);
+    // thêm 1 nốt "ting" nhỏ cho mỗi đồng xu
+    playBell(ctx, 2600 + Math.random() * 1400, at, vol * 0.22, 0.25);
+  }
+
+  // amount: số tiền ăn được. Càng lớn càng nhiều nốt + nhiều xu rơi.
+  function playCashoutSound(amount = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.01;
+    const big = amount >= 5000000;
+    const mid = amount >= 500000;
+
+    // Arpeggio đi lên (C6 E6 G6 C7 [E7]) - nốt cuối ngân dài
+    const notes = [1046.5, 1318.5, 1568.0, 2093.0];
+    if (mid) notes.push(2637.0);
+    if (big) notes.push(3136.0);
+    notes.forEach((f, i) => {
+      const last = i === notes.length - 1;
+      playBell(ctx, f, t + i * 0.075, last ? 0.2 : 0.15, last ? 1.7 : 0.7);
+    });
+
+    // Xu rơi lách cách phía sau
+    const coins = big ? 14 : (mid ? 9 : 5);
+    for (let i = 0; i < coins; i++) {
+      playCoinClink(ctx, t + 0.16 + i * (0.05 + Math.random() * 0.04), 0.1 + Math.random() * 0.08);
+    }
+  }
+
+  // Hoàn tiền cân cửa: 2 tiếng "ting-ting" nhẹ, dịu hơn tiếng thắng
+  function playRefundSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.01;
+    playBell(ctx, 783.99, t, 0.14, 0.7);
+    playBell(ctx, 1174.66, t + 0.11, 0.16, 1.1);
+  }
+
+  // Tiếng xúc xắc lắc trong bát: chuỗi tiếng "cạch" ngắn + tiếng đập khi dừng
+  function playDiceClack(ctx, at, vol, freq) {
+    const dest = masterComp || ctx.destination;
+    const len = Math.floor(ctx.sampleRate * 0.05);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.007));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = freq;
+    bp.Q.value = 1.4;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    src.start(at);
+    // thân "cộc" của viên xúc xắc gỗ/nhựa
+    const osc = ctx.createOscillator();
+    const og = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq * 0.12, at);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.05, at + 0.05);
+    og.gain.setValueAtTime(vol * 0.5, at);
+    og.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+    osc.connect(og);
+    og.connect(dest);
+    osc.start(at);
+    osc.stop(at + 0.07);
+  }
+
+  function playDiceRollSound(duration = 1.0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.01;
+    let x = 0;
+    while (x < duration - 0.1) {
+      const fade = 1 - (x / duration) * 0.45; // nhỏ dần về cuối
+      playDiceClack(ctx, t + x, (0.22 + Math.random() * 0.2) * fade, 1400 + Math.random() * 2200);
+      x += 0.035 + Math.random() * 0.06;
+    }
+  }
+
+  function playDiceLandSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.01;
+    playDiceClack(ctx, t, 0.5, 900);
+    playDiceClack(ctx, t + 0.07, 0.32, 1800);
+    playDiceClack(ctx, t + 0.13, 0.2, 2600);
   }
 
   function playLaserSound() {
@@ -465,12 +614,39 @@
     autoMultValEl: document.getElementById(`auto-mult-val-${idx}`)
   }));
 
+  // Điểm nổ chạy theo chu kỳ: lúc "nhả" (nhiều tay 2x-5x, hay có tay to) rồi tới lúc "ăn"
+  // (cụm 1.0x-1.6x liên tiếp). Chu kỳ chỉ phụ thuộc số ván, KHÔNG phụ thuộc tiền người chơi cược.
+  // Chỉnh weights để dễ/khó hơn: mỗi số là tỉ lệ rơi vào từng khoảng trong CRASH_BUCKETS.
+  const CRASH_BUCKETS = [[1.0, 1.2], [1.2, 1.5], [1.5, 2], [2, 3], [3, 5], [5, 10], [10, 45], [45, 150]];
+  const CRASH_REGIMES = {
+    nha: { weights: [3, 7, 11, 27, 26, 14, 11.3, 0.7], rounds: [3, 6] },
+    an:  { weights: [21, 25, 22, 16, 8, 5, 2.7, 0.3], rounds: [4, 8] }
+  };
+  let crashRegime = Math.random() < 0.5 ? 'nha' : 'an';
+  let crashRegimeLeft = 0;
+
+  function pickWeightedIndex(weights) {
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r < 0) return i;
+    }
+    return weights.length - 1;
+  }
+
   function generateCrashPoint() {
-    // Realistic crash distribution with house edge ~3%
-    const r = Math.random();
-    if (r < 0.03) return 1.00;
-    const raw = 0.97 / (1 - r);
-    return Math.min(150.0, Math.max(1.01, Math.floor(raw * 100) / 100));
+    if (crashRegimeLeft <= 0) {
+      crashRegime = crashRegime === 'nha' ? 'an' : 'nha';
+      const [lo, hi] = CRASH_REGIMES[crashRegime].rounds;
+      crashRegimeLeft = lo + Math.floor(Math.random() * (hi - lo + 1));
+    }
+    crashRegimeLeft -= 1;
+
+    const idx = pickWeightedIndex(CRASH_REGIMES[crashRegime].weights);
+    const [lo, hi] = CRASH_BUCKETS[idx];
+    if (idx === 0 && Math.random() < 0.1) return 1.00; // thỉnh thoảng nổ ngay 1.00x
+    const v = lo * Math.pow(hi / lo, Math.random());    // rải đều theo log trong khoảng
+    return Math.min(150.0, Math.max(1.01, Math.floor(v * 100) / 100));
   }
 
   // ==================== SIMULATED PLAYERS & CHAT ====================
@@ -637,7 +813,7 @@
     syncBalanceAndStats();
     renderPlayersList();
     updateBetButtons();
-    playCashoutSound();
+    playCashoutSound(winAmount);
     showToast(`Rút thành công ${mult.toFixed(2)}x (+${fmtNum(winAmount)} xu)`, 'win');
   }
 
@@ -1387,7 +1563,10 @@
       const dy = e.clientY - startY;
       if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
       if (moved) {
-        const maxLeft = window.innerWidth - el.offsetWidth;
+        // nếu có khung chat nằm bên hông (màn rộng) thì chừa chỗ cho nó khi kéo
+        const sideChat = el.querySelector(':scope > .tx-chat');
+        const extraW = sideChat && getComputedStyle(sideChat).position === 'absolute' ? sideChat.offsetWidth + 12 : 0;
+        const maxLeft = window.innerWidth - el.offsetWidth - extraW;
         const maxTop = window.innerHeight - el.offsetHeight;
         el.style.left = `${Math.max(0, Math.min(maxLeft, origLeft + dx))}px`;
         el.style.top = `${Math.max(0, Math.min(maxTop, origTop + dy))}px`;
@@ -1407,13 +1586,23 @@
   });
   makeDraggable(txPopup, txDragHandle, null);
 
+  // Làm mờ tối nền phía sau khi mở Tài Xỉu để tập trung vào minigame
+  const txScrim = document.getElementById('tx-scrim');
+  const syncTxScrim = () => txScrim.classList.toggle('show', !txPopup.classList.contains('hidden'));
+  new MutationObserver(syncTxScrim).observe(txPopup, { attributes: true, attributeFilter: ['class'] });
+  syncTxScrim();
+
   document.getElementById('tx-btn-close').addEventListener('click', () => {
     txPopup.classList.add('hidden');
   });
 
   // Tài Xỉu State & Logic
+  // Chỉ phát tiếng / hiện popup Tài Xỉu khi đang mở bảng, hoặc khi mình có cược trong ván này
+  const txIsOpen = () => !txPopup.classList.contains('hidden');
+  const txIsActive = () => txIsOpen() || tx.myBets.length > 0;
   const TX_BET_SECONDS = 30;
   const TX_RESULT_SECONDS = 12; // Extra delay after result for Mở Bát
+  const TX_PAYOUT = 1.98;       // Đặt 1K thắng nhận 1.98K (nhà cái thu phí 2%)
 
   const tx = {
     roundId: 4239434,
@@ -1429,6 +1618,7 @@
     playersXiu: 1385,
     moBat: true,
     revealed: false,
+    myBets: [],
     dice: [3, 3, 5],
     visibleDiceLines: [true, true, true],
     history: [
@@ -1622,8 +1812,17 @@
     txXiuPlayersEl.textContent = String(tx.playersXiu);
     txTaiPoolEl.textContent = fmtNum(tx.poolTai);
     txXiuPoolEl.textContent = fmtNum(tx.poolXiu);
-    txTaiMyBetEl.textContent = tx.betTai > 0 ? fmtNum(tx.betTai) : '';
-    txXiuMyBetEl.textContent = tx.betXiu > 0 ? fmtNum(tx.betXiu) : '';
+    // Xanh = đã đặt hẳn. Xám trong box = đang chọn, chưa bấm ĐẶT CƯỢC.
+    const myBetHtml = (bet, side) => {
+      const confirmed = bet > 0 ? `<span class="tx-mybet-confirmed">${fmtNum(bet)}</span>` : '';
+      const showPending = tx.phase === 'betting' && tx.selectedSide === side && tx.pendingAmount > 0;
+      const pending = showPending
+        ? `<span class="tx-mybet-pending">${bet > 0 ? '+' : ''}${fmtNum(tx.pendingAmount)}</span>`
+        : '';
+      return confirmed + pending;
+    };
+    txTaiMyBetEl.innerHTML = myBetHtml(tx.betTai, 'tai');
+    txXiuMyBetEl.innerHTML = myBetHtml(tx.betXiu, 'xiu');
 
     txSideTaiEl.classList.toggle('selected', tx.selectedSide === 'tai');
     txSideXiuEl.classList.toggle('selected', tx.selectedSide === 'xiu');
@@ -1774,7 +1973,10 @@
 
     userState.balance -= tx.pendingAmount;
     userState.totalBets += 1;
-    if (tx.selectedSide === 'tai') {
+    // start = vị trí của tiền mình trong hàng đợi của cửa (tiền vào trước nằm trước)
+    const isTai = tx.selectedSide === 'tai';
+    tx.myBets.push({ side: tx.selectedSide, start: isTai ? tx.poolTai : tx.poolXiu, amt: tx.pendingAmount });
+    if (isTai) {
       tx.betTai += tx.pendingAmount;
       tx.poolTai += tx.pendingAmount;
     } else {
@@ -1795,6 +1997,73 @@
     txHistoryModalEl.classList.add('hidden');
   });
 
+  // ==================== POPUP THÔNG BÁO TÀI XỈU ====================
+  const txNotifyStack = document.createElement('div');
+  txNotifyStack.className = 'tx-notify-stack';
+  document.body.appendChild(txNotifyStack);
+
+  function showTxNotify({ type, title, amount, lines = [] }) {
+    const card = document.createElement('div');
+    card.className = `tx-notify ${type}`;
+    card.innerHTML = `
+      <div class="tx-notify-title">${title}</div>
+      ${amount ? `<div class="tx-notify-amount">${amount}</div>` : ''}
+      ${lines.map(l => `<div class="tx-notify-line">${l}</div>`).join('')}
+    `;
+    const close = () => {
+      if (!card.isConnected) return;
+      card.classList.add('leaving');
+      setTimeout(() => card.remove(), 260);
+    };
+    card.addEventListener('click', close);
+    txNotifyStack.appendChild(card);
+    setTimeout(close, 5000);
+  }
+
+  // Cân cửa: chốt cược khi hết giờ. Cửa nào nhiều tiền hơn thì phần dư được hoàn lại.
+  // Giả định người chơi là người đặt cuối cùng nên phần hoàn lấy từ tiền của mình trước.
+  function balanceTxPools() {
+    const matched = Math.min(tx.poolTai, tx.poolXiu);
+    const excessTai = tx.poolTai - matched;
+    const excessXiu = tx.poolXiu - matched;
+
+    // Phần dư luôn lấy từ những cược đặt SAU CÙNG của cửa đó. Tiền mình nằm ở đoạn
+    // [start, start+amt] của hàng đợi, nên đặt càng sớm càng ít bị hoàn.
+    const refundFor = (side, poolEnd, excess, total) => {
+      if (excess <= 0) return 0;
+      let r = 0;
+      tx.myBets.forEach(bt => {
+        if (bt.side !== side) return;
+        r += Math.max(0, bt.start + bt.amt - Math.max(bt.start, poolEnd - excess));
+      });
+      return Math.min(r, total);
+    };
+    const refundTai = refundFor('tai', tx.poolTai, excessTai, tx.betTai);
+    const refundXiu = refundFor('xiu', tx.poolXiu, excessXiu, tx.betXiu);
+    tx.poolTai = matched;
+    tx.poolXiu = matched;
+
+    const refund = refundTai + refundXiu;
+    const excess = excessTai + excessXiu;
+    if (refund <= 0) {
+      // Không phải tiền của mình: chỉ báo gọn là cửa vừa được hoàn tiền cân cửa
+      if (excess > 0) {
+        if (txIsActive()) showTxNotify({ type: 'notice', title: 'Hoàn tiền cân cửa' });
+        txChatReact('refund');
+      }
+      return;
+    }
+
+    tx.betTai -= refundTai;
+    tx.betXiu -= refundXiu;
+    userState.balance += refund;
+    syncBalanceAndStats();
+    if (txIsActive()) playRefundSound();
+    // Của mình bị hoàn: hiện số tiền
+    showTxNotify({ type: 'refund', title: 'Hoàn tiền cân cửa', amount: `+${fmtNum(refund)}` });
+    txChatReact('myrefund');
+  }
+
   function revealTaiXiuResult() {
     if (tx.revealed) return;
     tx.revealed = true;
@@ -1810,22 +2079,30 @@
     fmStatusPill.classList.remove('is-tai', 'is-xiu');
     fmStatusPill.classList.add(res === 'tai' ? 'is-tai' : 'is-xiu');
 
-    let winTotal = 0;
-    if (res === 'tai' && tx.betTai > 0) winTotal = tx.betTai * 2;
-    if (res === 'xiu' && tx.betXiu > 0) winTotal = tx.betXiu * 2;
-    if (winTotal > 0) {
+    const stake = res === 'tai' ? tx.betTai : tx.betXiu;
+    if (stake > 0) {
+      const winTotal = Math.round(stake * TX_PAYOUT);
       userState.balance += winTotal;
       syncBalanceAndStats();
-      playCashoutSound();
-      showToast(`Tài Xỉu về ${res === 'tai' ? 'TÀI' : 'XỈU'}! +${fmtNum(winTotal)} xu`, 'win');
+      playCashoutSound(winTotal);
+      showTxNotify({
+        type: 'win',
+        title: `THẮNG • ${res === 'tai' ? 'TÀI' : 'XỈU'} ${sum}`,
+        amount: `+${fmtNum(winTotal)}`,
+        lines: [`Tiền cược ${fmtNum(stake)} • Lãi ${fmtNum(winTotal - stake)}`, `Tỉ lệ ${TX_PAYOUT}x (đã trừ phí 2%)`]
+      });
     }
 
+    txChatReact('result', { res, sum });
     tx.history.unshift({ round: tx.roundId, dice: [d1, d2, d3], sum, res });
     if (tx.history.length > 30) tx.history.pop();
     renderTxHistory();
   }
 
   function rollTaiXiu() {
+    balanceTxPools();
+    renderTxUI();
+    if (txIsActive()) playDiceRollSound(1.0);
     tx.phase = 'result';
     tx.revealed = false;
     tx.secondsLeft = TX_RESULT_SECONDS;
@@ -1844,6 +2121,7 @@
     setTimeout(() => {
       clearInterval(animIv);
       txDiceGroupEl.classList.remove('rolling');
+      if (txIsActive()) playDiceLandSound();
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
       const d3 = 1 + Math.floor(Math.random() * 6);
@@ -1871,12 +2149,14 @@
     tx.secondsLeft = TX_BET_SECONDS;
     tx.betTai = 0;
     tx.betXiu = 0;
+    tx.myBets = [];
     tx.poolTai = 15000000 + Math.floor(Math.random() * 45000000);
     tx.poolXiu = 15000000 + Math.floor(Math.random() * 45000000);
     tx.playersTai = 180 + Math.floor(Math.random() * 220);
     tx.playersXiu = 180 + Math.floor(Math.random() * 220);
     txSideTaiEl.classList.remove('winner');
     txSideXiuEl.classList.remove('winner');
+    txChatReact('newround');
     txLidEl.classList.add('hidden');
     txResultTextEl.textContent = '';
     renderTxUI();
@@ -1885,10 +2165,19 @@
   setInterval(() => {
     if (tx.phase === 'betting') {
       tx.secondsLeft -= 1;
+      if (tx.secondsLeft === 6) txChatReact('lastcall');
       tx.poolTai += Math.floor(Math.random() * 28000000);
       tx.poolXiu += Math.floor(Math.random() * 28000000);
       tx.playersTai += Math.floor(Math.random() * 65);
       tx.playersXiu += Math.floor(Math.random() * 65);
+      // Thỉnh thoảng đại gia vào đặt rất lớn (100M tới vài tỷ) vào 1 cửa -> thường gây lệch cửa
+      if (Math.random() < 0.07) {
+        const whale = Math.round((100000000 + Math.pow(Math.random(), 2.2) * 3000000000) / 1000000) * 1000000;
+        const whaleSide = Math.random() < 0.5 ? 'tai' : 'xiu';
+        if (whaleSide === 'tai') { tx.poolTai += whale; tx.playersTai += 1; }
+        else { tx.poolXiu += whale; tx.playersXiu += 1; }
+        if (whale >= 400000000) txChatReact('whale', { side: whaleSide, amount: whale });
+      }
       if (tx.secondsLeft <= 0) {
         rollTaiXiu();
       } else {
@@ -1905,6 +2194,136 @@
       }
     }
   }, 1000);
+
+  // ==================== CHAT TÀI XỈU (giả lập người thật) ====================
+  const txChatMessagesEl = document.getElementById('tx-chat-messages');
+  const txChatFormEl = document.getElementById('tx-chat-form');
+  const txChatInputEl = document.getElementById('tx-chat-input');
+  const txOnlineEl = document.getElementById('tx-online-count');
+
+  const TX_CHAT_NAMES = BOT_NAMES.map(n => n.replace('...', '')).concat([
+    'Hieu88', 'tuanvu', 'Lanh9x', 'Khoa123', 'Dat_hn', 'sonbk', 'Mai2k3', 'Trung69',
+    'phatdz', 'Cuongg', 'Hoang77', 'lilbro', 'Nam_sg', 'ThanhTe', 'Quyen01'
+  ]);
+
+  const TX_CHAT_IDLE = [
+    'cầu này bệt tài đc mấy tay r nhỉ', 'theo xỉu ae ơi', 'tài đi đm sao cứ xỉu mãi',
+    'ai soi giúp cầu với', 'đang đẹp cầu 1-1 đó ae', 'bệt xỉu 4 tay r đó',
+    'vừa húp tay tài ngon', 'đm cứ vào là nó đảo', 'all in xỉu luôn',
+    'tay này tài chắc luôn', 'xỉu nha ae tin tao', 'đánh nhỏ thôi ae đừng tham',
+    'hôm nay đen vcl', 'tài xỉu mà cầu nào chả gãy', 'cân cửa cái là mất tiền oan',
+    'cược muộn bị hoàn hoài bực', 'nay ra toàn 3 nút ngu vl', 'mới nạp 500k bay hết r',
+    'sắp ra bão r ae', 'hết tay này nghỉ', 'cay thật sự', 'ngon rồi ae ơi',
+    'đặt sớm ít bị hoàn lắm', 'ae đánh tài hay xỉu thế', 'bịp quá trời', 'gỡ vốn thôi là nghỉ'
+  ];
+  const TX_CHAT_REPLY = ['ok bro', 'theo ông luôn', 'đm tin làm gì', 'haha', 'ừ', 'ok để tao xem', 'uh cũng đc', 'cẩn thận đó nha', 'vcl', 'đúng r'];
+  const TX_CHAT_REACT = {
+    taiWin: ['tài húp nhẹ', 'tài r ae ơi', 'ăn tài ngon vl', 'đúng tài luôn', 'thơm đm', 'húp'],
+    xiuWin: ['xỉu húp nhẹ', 'xỉu r ae', 'ăn xỉu ngon', 'đúng xỉu luôn', 'ngon', 'thơm vcl'],
+    taiLose: ['đm ra tài', 'gãy r đm', 'cay vcl theo xỉu mà', 'đúng lúc đổi cầu luôn', 'mất tay xỉu'],
+    xiuLose: ['đm ra xỉu', 'gãy r đm', 'cay vcl theo tài mà', 'toang theo tài', 'mất tay tài'],
+    refund: ['lại bị hoàn r', 'hoàn tiền cân cửa kìa', 'vừa bị trả lại 1 ít', 'đặt muộn nên bị hoàn', 'ơ hoàn tiền à'],
+    myrefund: ['mày vào muộn bị hoàn r', 'hoàn của Bạn kìa', 'bị trả tiền à bro'],
+    newround: ['phiên mới ae', 'ván mới theo ai', 'bắt đầu r', 'đặt sớm đi ae'],
+    lastcall: ['sắp hết giờ r', 'nhanh tay ae ơi', 'còn mấy giây thôi', 'chốt cửa đi ae', 'vào lẹ đi']
+  };
+
+  function txChatAppend(user, text, isMe = false) {
+    const last = txChatMessagesEl.lastElementChild;
+    if (last && last.dataset.t === text && !isMe) return; // tránh 2 dòng giống hệt nhau
+    const div = document.createElement('div');
+    div.className = 'tx-chat-msg';
+    div.dataset.t = text;
+    div.innerHTML = `<span class="tx-chat-user ${isMe ? 'me' : ''}">${escapeHtml(user)}:</span><span>${escapeHtml(text)}</span>`;
+    txChatMessagesEl.appendChild(div);
+    while (txChatMessagesEl.children.length > 40) txChatMessagesEl.removeChild(txChatMessagesEl.firstChild);
+    txChatMessagesEl.scrollTop = txChatMessagesEl.scrollHeight;
+  }
+
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const randomTxName = () => pickOne(TX_CHAT_NAMES);
+
+  // vài bot "gõ" tin phản ứng với sự kiện, mỗi bot gõ lệch nhau như người thật
+  function txChatSay(lines, count = 1, minDelay = 600, maxDelay = 4500) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => txChatAppend(randomTxName(), pickOne(lines)), minDelay + Math.random() * (maxDelay - minDelay));
+    }
+  }
+
+  function fmtBig(n) {
+    return n >= 1e9 ? `${(n / 1e9).toFixed(1).replace('.0', '')} tỷ` : `${Math.round(n / 1e6)}tr`;
+  }
+
+  function txChatReact(kind, info = {}) {
+    if (kind === 'result') {
+      const won = info.res === 'tai' ? TX_CHAT_REACT.taiWin : TX_CHAT_REACT.xiuWin;
+      const lost = info.res === 'tai' ? TX_CHAT_REACT.taiLose : TX_CHAT_REACT.xiuLose;
+      txChatSay(won, 1 + Math.floor(Math.random() * 2));
+      txChatSay(lost, 1 + Math.floor(Math.random() * 2), 1200, 6000);
+    } else if (kind === 'whale') {
+      const side = info.side === 'tai' ? 'tài' : 'xỉu';
+      const amt = fmtBig(info.amount);
+      if (Math.random() < 0.8) {
+        txChatSay([
+          `đại gia vừa đập ${amt} vào ${side} kìa`, `đm ai đập ${amt} ${side} vậy`,
+          `${amt} ${side} vcl`, `cá mập vào ${side} r ae`, `thằng nào đánh to thế ${amt}`
+        ], 1 + Math.floor(Math.random() * 2), 500, 3000);
+      }
+    } else if (kind === 'refund') {
+      if (Math.random() < 0.75) txChatSay(TX_CHAT_REACT.refund, 1, 700, 3500);
+    } else if (kind === 'myrefund') {
+      txChatSay(TX_CHAT_REACT.myrefund, 1, 900, 2500);
+    } else if (kind === 'newround') {
+      if (Math.random() < 0.6) txChatSay(TX_CHAT_REACT.newround, 1, 800, 5000);
+    } else if (kind === 'lastcall') {
+      if (Math.random() < 0.7) txChatSay(TX_CHAT_REACT.lastcall, 1, 100, 2000);
+    }
+  }
+
+  // Nhắn tin ngẫu nhiên, nhịp không đều (đôi khi 2 tin liền nhau, đôi khi im vài giây)
+  (function scheduleIdleChat() {
+    setTimeout(() => {
+      if (!txPopup.classList.contains('hidden')) {
+        txChatAppend(randomTxName(), pickOne(TX_CHAT_IDLE));
+        if (Math.random() < 0.25) {
+          setTimeout(() => txChatAppend(randomTxName(), pickOne(TX_CHAT_IDLE)), 500 + Math.random() * 1200);
+        }
+      }
+      scheduleIdleChat();
+    }, 2200 + Math.random() * 4300);
+  })();
+
+  // Số người online dao động nhẹ quanh một mức
+  let txOnline = 1180 + Math.floor(Math.random() * 160);
+  setInterval(() => {
+    txOnline = Math.max(1050, Math.min(1500, txOnline + Math.floor(Math.random() * 25) - 12));
+    txOnlineEl.textContent = fmtNum(txOnline);
+  }, 3500);
+  txOnlineEl.textContent = fmtNum(txOnline);
+
+  [
+    ['Nvt329', 'phiên này theo tài hay xỉu ae'],
+    ['Messi7', 'xỉu đi ae cầu đang bệt'],
+    ['Pearl9', 'đm hôm qua mất cả triệu'],
+    ['Hieu88', 'đặt sớm đi đừng chờ hết giờ bị hoàn']
+  ].forEach(([u, t]) => txChatAppend(u, t));
+
+  txChatFormEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const txt = txChatInputEl.value.trim();
+    if (!txt) return;
+    txChatAppend('Bạn', txt, true);
+    txChatInputEl.value = '';
+    // thỉnh thoảng có người trả lời, có đọc từ khoá tài/xỉu
+    if (Math.random() < 0.55) {
+      const low = txt.toLowerCase();
+      let reply;
+      if (low.includes('xỉu') || low.includes('xiu')) reply = pickOne(['xỉu à ok', 'tao cũng xỉu', 'xỉu nha theo ông', 'xỉu bệt r đó']);
+      else if (low.includes('tài') || low.includes('tai')) reply = pickOne(['tài à ok', 'tao cũng tài', 'tài đi theo ông', 'tài đang bệt đó']);
+      else reply = pickOne(TX_CHAT_REPLY);
+      setTimeout(() => txChatAppend(randomTxName(), reply), 1500 + Math.random() * 3000);
+    }
+  });
 
   renderTxHistory();
   renderTxUI();
