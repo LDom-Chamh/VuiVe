@@ -517,6 +517,7 @@
   </div>
 
   <!-- ==================== FLOATING POPUP: TÀI XỈU MINI GAME ==================== -->
+  <div id="tx-scrim" class="tx-scrim" aria-hidden="true"></div>
   <div id="taixiu-popup" class="taixiu-popup hidden">
     <div id="tx-drag-handle" class="tx-header">
       <div class="tx-title-group">
@@ -606,10 +607,25 @@
       <span>Tiền đặt: <strong id="tx-pending-amount">0</strong></span>
     </div>
 
+    <div class="tx-rule-note">Thắng nhận 1.98x • Cửa lệch tiền sẽ được hoàn lại khi hết giờ</div>
+
     <div class="tx-actions-row">
       <button id="tx-btn-allin" class="tx-act-btn allin">ALL-IN</button>
       <button id="tx-btn-confirm" class="tx-act-btn confirm">ĐẶT CƯỢC</button>
       <button id="tx-btn-cancel" class="tx-act-btn cancel">HỦY</button>
+    </div>
+
+    <!-- Chat Tài Xỉu -->
+    <div class="tx-chat">
+      <div class="tx-chat-head">
+        <span>Trò chuyện</span>
+        <span class="tx-chat-online"><i class="tx-online-dot"></i><b id="tx-online-count">1,264</b></span>
+      </div>
+      <div id="tx-chat-messages" class="tx-chat-messages"></div>
+      <form id="tx-chat-form" class="tx-chat-form">
+        <input type="text" id="tx-chat-input" placeholder="Nhập tin nhắn..." maxlength="100" autocomplete="off" />
+        <button type="submit" class="tx-chat-send">Gửi</button>
+      </form>
     </div>
 
     <!-- Soi Cầu Line Chart Drawer (like Image 2) -->
